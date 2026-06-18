@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6학년 과학 - 일정한 거리를 달리는 물체의 빠르기 비교</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons (동물 및 사람 아이콘 사용) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 트랙 배경 및 눈금 스타일 */
+        .track-bg {
+            background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px);
+            background-size: 10% 100%;
+        }
+        /* 애니메이션 가속을 위한 하드웨어 가속 적용 */
+        .runner {
+            will-change: transform;
+            transition: transform 0.1s linear;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+    <!-- 헤더 영역 -->
+    <header class="bg-indigo-600 text-white shadow-md py-4 px-6">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-indigo-600 p-2 rounded-lg font-bold text-xl shadow">6학년 과학</div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold">🏃‍♂️ 일정한 거리를 달리는 물체의 빠르기 비교 시뮬레이터</h1>
+                    <p class="text-xs md:text-sm text-indigo-100 mt-0.5">단원: 물체의 운동 - 일정한 거리(100m)를 갈 때 걸린 시간과 빠르기의 관계 알아보기</p>
+                </div>
+            </div>
+            <div class="bg-indigo-700 px-4 py-2 rounded-lg text-sm font-semibold border border-indigo-500">
+                실험 거리: <span class="text-yellow-300 text-lg font-black">100 m</span> (고정)
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 왼쪽: 실험 설정 및 결과 패널 (4/12) -->
+        <section class="lg:col-span-4 flex flex-col gap-6">
+            
+            <!-- 1. 물체별 걸린 시간 설정 (입력) -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                    <i class="fa-solid fa-sliders text-indigo-500 text-lg"></i>
+                    <h2 class="text-lg font-bold text-slate-700">물체별 목표 시간 설정</h2>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">각 물체가 100m를 달리는 데 걸릴 시간(초)을 설정하세요.</p>
+                
+                <div class="space-y-4">
+                    <!-- 사람 설정 -->
+                    <div class="p-3 bg-blue-50 rounded-xl border border-blue-100">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-blue-700 flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-person-running"></i> 사람 <span class="text-xs font-normal text-blue-600">(약 24 km/h)</span>
+                            </span>
+                            <span class="text-xs text-blue-500">(현실 기준: 약 10~25초)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="time-human" value="15.0" min="5" max="60" step="0.1"
+                                class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-center font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span class="font-medium text-slate-600">초</span>
+                            <input type="range" id="range-human" min="5" max="60" step="0.1" value="15.0" 
+                                class="flex-grow h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                        </div>
+                    </div>
+
+                    <!-- 타조 설정 -->
+                    <div class="p-3 bg-orange-50 rounded-xl border border-orange-100">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-orange-700 flex items-center gap-1.5 whitespace-nowrap">
+                                🐦 타조 <span class="text-xs font-normal text-orange-600">(약 70 km/h)</span>
+                            </span>
+                            <span class="text-xs text-orange-500">(현실 기준: 약 5~15초)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="time-ostrich" value="8.0" min="3" max="60" step="0.1"
+                                class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-center font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <span class="font-medium text-slate-600">초</span>
+                            <input type="range" id="range-ostrich" min="3" max="60" step="0.1" value="8.0" 
+                                class="flex-grow h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-orange-600">
+                        </div>
+                    </div>
+
+                    <!-- 치타 설정 -->
+                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-100">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-amber-700 flex items-center gap-1.5 whitespace-nowrap">
+                                🐆 치타 <span class="text-xs font-normal text-amber-600">(약 110 km/h)</span>
+                            </span>
+                            <span class="text-xs text-amber-500">(현실 기준: 약 3~10초)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="time-cheetah" value="4.0" min="2" max="60" step="0.1"
+                                class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-center font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <span class="font-medium text-slate-600">초</span>
+                            <input type="range" id="range-cheetah" min="2" max="60" step="0.1" value="4.0" 
+                                class="flex-grow h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-600">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 제어 컨트롤러 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                    <i class="fa-solid fa-gamepad text-indigo-500 text-lg"></i>
+                    <h2 class="text-lg font-bold text-slate-700">시뮬레이션 제어</h2>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-3">
+                    <button id="btn-start" class="flex flex-col items-center justify-center py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-95">
+                        <i class="fa-solid fa-play text-xl mb-1"></i>
+                        <span>시작</span>
+                    </button>
+                    <button id="btn-pause" disabled class="flex flex-col items-center justify-center py-3 bg-slate-300 text-slate-500 font-bold rounded-xl transition-all duration-200 cursor-not-allowed">
+                        <i class="fa-solid fa-pause text-xl mb-1"></i>
+                        <span>일시중지</span>
+                    </button>
+                    <button id="btn-reset" class="flex flex-col items-center justify-center py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-95">
+                        <i class="fa-solid fa-rotate-left text-xl mb-1"></i>
+                        <span>초기화</span>
+                    </button>
+                </div>
+
+                <!-- 타이머 표시 -->
+                <div class="mt-5 p-4 bg-slate-900 text-white rounded-xl text-center shadow-inner">
+                    <div class="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-1">진행 시간</div>
+                    <div id="timer-display" class="text-4xl font-mono font-bold text-emerald-400">0.00 <span class="text-xl text-slate-300">초</span></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 오른쪽: 달리기 트랙 및 실험 결과 기록판 (8/12) -->
+        <section class="lg:col-span-8 flex flex-col gap-6">
+            
+            <!-- 3. 경기장 (달리기 트랙) -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex-grow flex flex-col">
+                <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-flag-checkered text-indigo-500 text-lg"></i>
+                        <h2 class="text-lg font-bold text-slate-700">100m 경기장 트랙</h2>
+                    </div>
+                    <div class="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full font-bold">
+                        출발선 뒤 대기 시스템 적용
+                    </div>
+                </div>
+
+                <!-- 트랙 경기장 그래픽 영역 -->
+                <div class="relative bg-emerald-800 rounded-xl p-4 overflow-hidden shadow-inner flex-grow flex flex-col justify-around gap-6 select-none" style="min-height: 320px;">
+                    <!-- 100m 거리 가이드 라인 (배경 눈금) -->
+                    <div class="absolute inset-y-0 left-[15%] right-[5%] track-bg opacity-20 pointer-events-none"></div>
+
+                    <!-- 출발선 (Start Line) - 15% 지점 -->
+                    <div class="absolute inset-y-0 left-[15%] w-1.5 bg-white shadow-md z-10 flex flex-col justify-between items-center py-1">
+                        <span class="text-[9px] font-black text-slate-800 bg-white px-1 rounded transform -rotate-90">S</span>
+                        <span class="text-[9px] font-black text-slate-800 bg-white px-1 rounded transform -rotate-90">T</span>
+                        <span class="text-[9px] font-black text-slate-800 bg-white px-1 rounded transform -rotate-90">A</span>
+                        <span class="text-[9px] font-black text-slate-800 bg-white px-1 rounded transform -rotate-90">R</span>
+                        <span class="text-[9px] font-black text-slate-800 bg-white px-1 rounded transform -rotate-90">T</span>
+                    </div>
+
+                    <!-- 결승선 (Finish Line) - 95% 지점 -->
+                    <div class="absolute inset-y-0 left-[95%] w-1.5 bg-gradient-to-b from-red-500 via-white to-red-500 shadow-md z-10 flex flex-col justify-between items-center py-1">
+                        <span class="text-[9px] font-black text-red-600 bg-white px-1 rounded">G</span>
+                        <span class="text-[9px] font-black text-red-600 bg-white px-1 rounded">O</span>
+                        <span class="text-[9px] font-black text-red-600 bg-white px-1 rounded">A</span>
+                        <span class="text-[9px] font-black text-red-600 bg-white px-1 rounded">L</span>
+                    </div>
+
+                    <!-- 거리 안내 라벨 -->
+                    <div class="absolute top-1 left-[15%] text-[10px] text-emerald-200 font-bold">0m (출발선)</div>
+                    <div class="absolute top-1 left-[55%] text-[10px] text-emerald-200 font-bold transform -translate-x-1/2">50m</div>
+                    <div class="absolute top-1 left-[95%] text-[10px] text-emerald-300 font-bold transform -translate-x-full">100m (도착선)</div>
+
+                    <!-- 1번 레인: 사람 -->
+                    <div class="relative h-16 bg-emerald-900 bg-opacity-40 rounded-lg flex items-center border-b border-emerald-700 border-dashed">
+                        <span class="absolute left-2 text-xs font-bold text-emerald-300 z-10">레인 1</span>
+                        <!-- 주자 (Runner) -->
+                        <div id="runner-human" class="runner absolute left-0 flex flex-col items-center z-20" style="transform: translateX(0px);">
+                            <div class="bg-blue-600 text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-person-running text-2xl w-6 h-6 flex items-center justify-center"></i>
+                            </div>
+                            <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded mt-0.5 shadow-sm whitespace-nowrap">사람 (24 km/h)</span>
+                        </div>
+                    </div>
+
+                    <!-- 2번 레인: 타조 -->
+                    <div class="relative h-16 bg-emerald-900 bg-opacity-40 rounded-lg flex items-center border-b border-emerald-700 border-dashed">
+                        <span class="absolute left-2 text-xs font-bold text-emerald-300 z-10">레인 2</span>
+                        <!-- 주자 (Runner) -->
+                        <div id="runner-ostrich" class="runner absolute left-0 flex flex-col items-center z-20" style="transform: translateX(0px);">
+                            <div class="bg-orange-600 text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform text-2xl w-10 h-10 flex items-center justify-center">
+                                🐦
+                            </div>
+                            <span class="text-[10px] font-bold bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded mt-0.5 shadow-sm whitespace-nowrap">타조 (70 km/h)</span>
+                        </div>
+                    </div>
+
+                    <!-- 3번 레인: 치타 -->
+                    <div class="relative h-16 bg-emerald-900 bg-opacity-40 rounded-lg flex items-center">
+                        <span class="absolute left-2 text-xs font-bold text-emerald-300 z-10">레인 3</span>
+                        <!-- 주자 (Runner) -->
+                        <div id="runner-cheetah" class="runner absolute left-0 flex flex-col items-center z-20" style="transform: translateX(0px);">
+                            <div class="bg-amber-600 text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform text-2xl w-10 h-10 flex items-center justify-center">
+                                🐆
+                            </div>
+                            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded mt-0.5 shadow-sm whitespace-nowrap">치타 (110 km/h)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. 결과 기록판 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-indigo-500 text-lg"></i>
+                        <h2 class="text-lg font-bold text-slate-700">실험 측정 기록판</h2>
+                    </div>
+                    <span class="text-xs text-slate-400">속력식: 속력(m/s) = 이동 거리(100m) ÷ 걸린 시간(초)</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-sm font-bold border-b border-slate-200">
+                                <th class="py-3 px-2 rounded-l-lg">순위</th>
+                                <th class="py-3 px-2">물체</th>
+                                <th class="py-3 px-2 text-blue-600">이동 거리 (m)</th>
+                                <th class="py-3 px-2 text-rose-600">걸린 시간 (초)</th>
+                                <th class="py-3 px-2 text-emerald-600">계산된 속력 (m/s)</th>
+                                <th class="py-3 px-2 rounded-r-lg">비고 / 상태</th>
+                            </tr>
+                        </thead>
+                        <tbody id="record-rows" class="text-sm font-semibold text-slate-700 divide-y divide-slate-100">
+                            <!-- 기본 대기 상태 표시 -->
+                            <tr id="human-row" class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 font-bold text-slate-400">-</td>
+                                <td class="py-4 text-left pl-6 font-bold text-blue-700">🏃‍♂️ 사람 <span class="text-xs font-normal text-slate-500">(약 24 km/h)</span></td>
+                                <td class="py-4 text-slate-500">100m</td>
+                                <td id="human-time" class="py-4 font-mono text-slate-400">-</td>
+                                <td id="human-speed" class="py-4 font-mono text-slate-400">-</td>
+                                <td id="human-status" class="py-4"><span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-500 rounded-full">대기 중</span></td>
+                            </tr>
+                            <tr id="ostrich-row" class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 font-bold text-slate-400">-</td>
+                                <td class="py-4 text-left pl-6 font-bold text-orange-700">🐦 타조 <span class="text-xs font-normal text-slate-500">(약 70 km/h)</span></td>
+                                <td class="py-4 text-slate-500">100m</td>
+                                <td id="ostrich-time" class="py-4 font-mono text-slate-400">-</td>
+                                <td id="ostrich-speed" class="py-4 font-mono text-slate-400">-</td>
+                                <td id="ostrich-status" class="py-4"><span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-500 rounded-full">대기 중</span></td>
+                            </tr>
+                            <tr id="cheetah-row" class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 font-bold text-slate-400">-</td>
+                                <td class="py-4 text-left pl-6 font-bold text-amber-700">🐆 치타 <span class="text-xs font-normal text-slate-500">(약 110 km/h)</span></td>
+                                <td class="py-4 text-slate-500">100m</td>
+                                <td id="cheetah-time" class="py-4 font-mono text-slate-400">-</td>
+                                <td id="cheetah-speed" class="py-4 font-mono text-slate-400">-</td>
+                                <td id="cheetah-status" class="py-4"><span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-500 rounded-full">대기 중</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 탐구 질문 팁 -->
+                <div class="mt-4 p-3 bg-indigo-50 border border-indigo-100 rounded-xl text-xs text-indigo-900 flex items-start gap-2.5">
+                    <i class="fa-solid fa-lightbulb text-indigo-600 text-base mt-0.5"></i>
+                    <div>
+                        <strong class="block mb-0.5">💡 과학적 핵심 질문:</strong>
+                        <p>거리가 100m로 일정할 때, 걸린 시간이 가장 <strong class="text-rose-600">짧은</strong> 물체와 가장 <strong class="text-blue-600">긴</strong> 물체 중 어느 것이 더 빠를까요? 아래 표의 계산된 속력(1초 동안 이동하는 거리) 값을 비교해보세요!</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- 과학 수업용 개념 도우미 모달 버튼 및 모달 -->
+    <button id="btn-guide" class="fixed bottom-6 right-6 bg-slate-800 text-white px-4 py-3 rounded-full shadow-2xl hover:bg-slate-700 active:scale-95 transition-all flex items-center gap-2 font-bold text-sm z-30">
+        <i class="fa-solid fa-graduation-cap"></i> 수업 도움말
+    </button>
+
+    <div id="guide-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50 transition-opacity">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex justify-between items-start mb-4">
+                <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-indigo-600"></i> 교사용 실험 가이드
+                </h3>
+                <button id="btn-close-modal" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                <div>
+                    <h4 class="font-bold text-indigo-700 mb-1">📐 교과 연계 핵심 성취기준</h4>
+                    <p>• 일정한 거리를 이동하는 물체의 빠르기를 비교하는 실험을 설계하고 수행할 수 있다.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-indigo-700 mb-1">👩‍🏫 수업 지도 팁</h4>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li>이 가상 실험장치는 거리가 <strong>100m로 고정</strong>되어 있습니다.</li>
+                        <li>학생들에게 "목표 걸린 시간"을 다양하게 변경해보면서 <strong>시간이 짧을수록 속력(빠르기)이 빨라진다</strong>는 역수 관계의 개념을 시각적으로 알게 해주세요.</li>
+                        <li><strong>치타</strong>는 실제 최고 시속이 약 110km/h로 100m를 약 3.2초대에 주파합니다. <strong>타조</strong>는 약 70km/h로 100m를 약 5초대 중반, <strong>우사인 볼트(사람)</strong>는 9.58초의 기록을 가집니다. 학생들이 현실적인 데이터를 직접 대입해 비교해보게 지도하세요.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-indigo-700 mb-1">📈 속력 계산식</h4>
+                    <div class="bg-slate-100 p-2 text-center font-mono rounded-lg text-slate-800 font-bold">
+                        속력 = 이동 거리 (100m) ÷ 걸린 시간 (초)
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 text-right">
+                <button id="btn-close-modal-ok" class="bg-indigo-600 text-white px-5 py-2 rounded-xl font-bold hover:bg-indigo-700 active:scale-95 transition-all text-sm">확인했습니다</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 푸터 -->
+    <footer class="bg-slate-100 text-slate-500 py-4 px-6 text-center text-xs border-t border-slate-200">
+        <p>초등학교 6학년 1학기 과학 - 4. 물체의 운동 시뮬레이터 | 이 가상 앱은 로컬 브라우저 상태를 이용하므로 안전하며 데이터가 외부에 저장되지 않습니다.</p>
+    </footer>
+
+    <!-- 자바스크립트 소스 코드 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ==========================================
+            // 1. 상태 및 상수 정의
+            // ==========================================
+            const TRACK_LEFT_PCT = 15;   // 출발선 위치 (트랙 전체 폭의 15%)
+            const TRACK_RIGHT_PCT = 95;  // 결승선 위치 (트랙 전체 폭의 95%)
+            const DISTANCE_METERS = 100; // 이동거리 100m 고정
+            
+            let timer = 0;               // 주행 실시간 시간 (초)
+            let isRunning = false;       // 현재 시뮬레이션 달리기 중 여부
+            let animationFrameId = null; // requestAnimationFrame ID
+            let lastTimestamp = 0;       // 프레임 보간용 마지막 타임스탬프
+
+            // 각 주자의 실시간 정보 객체
+            const runners = {
+                human: {
+                    id: 'human',
+                    name: '사람',
+                    element: document.getElementById('runner-human'),
+                    targetInput: document.getElementById('time-human'),
+                    targetRange: document.getElementById('range-human'),
+                    timeCell: document.getElementById('human-time'),
+                    speedCell: document.getElementById('human-speed'),
+                    statusCell: document.getElementById('human-status'),
+                    rowElement: document.getElementById('human-row'),
+                    targetTime: 15.0,  // 사용자가 설정한 완주 목표 시간(초)
+                    finished: false,
+                    finishTime: null
+                },
+                ostrich: {
+                    id: 'ostrich',
+                    name: '타조',
+                    element: document.getElementById('runner-ostrich'),
+                    targetInput: document.getElementById('time-ostrich'),
+                    targetRange: document.getElementById('range-ostrich'),
+                    timeCell: document.getElementById('ostrich-time'),
+                    speedCell: document.getElementById('ostrich-speed'),
+                    statusCell: document.getElementById('ostrich-status'),
+                    rowElement: document.getElementById('ostrich-row'),
+                    targetTime: 8.0,
+                    finished: false,
+                    finishTime: null
+                },
+                cheetah: {
+                    id: 'cheetah',
+                    name: '치타',
+                    element: document.getElementById('runner-cheetah'),
+                    targetInput: document.getElementById('time-cheetah'),
+                    targetRange: document.getElementById('range-cheetah'),
+                    timeCell: document.getElementById('cheetah-time'),
+                    speedCell: document.getElementById('cheetah-speed'),
+                    statusCell: document.getElementById('cheetah-status'),
+                    rowElement: document.getElementById('cheetah-row'),
+                    targetTime: 4.0,
+                    finished: false,
+                    finishTime: null
+                }
+            };
+
+            // DOM 제어용 객체들
+            const btnStart = document.getElementById('btn-start');
+            const btnPause = document.getElementById('btn-pause');
+            const btnReset = document.getElementById('btn-reset');
+            const timerDisplay = document.getElementById('timer-display');
+            const recordRows = document.getElementById('record-rows');
+
+            // 가이드 모달용 DOM
+            const btnGuide = document.getElementById('btn-guide');
+            const guideModal = document.getElementById('guide-modal');
+            const btnCloseModal = document.getElementById('btn-close-modal');
+            const btnCloseModalOk = document.getElementById('btn-close-modal-ok');
+
+            // ==========================================
+            // 2. 초기 렌더링 및 화면 배치 설정
+            // ==========================================
+            function initPositions() {
+                // 각 주자의 시작 위치를 출발선 뒤에 안전하게 배치합니다.
+                // CSS 트랜스폼의 X축 변환 값을 계산합니다.
+                // 출발선은 컨테이너 왼쪽의 15% 지점입니다.
+                // 런닝용 요소 자체의 너비도 고려해야 하므로 CSS의 left: 0%를 기준으로 계산해줍니다.
+                Object.values(runners).forEach(runner => {
+                    updateRunnerPosition(runner, 0); // 시작 지점 0% (실제 CSS 상 left: 15%로 구현)
+                });
+            }
+
+            // 실시간 위치 갱신 함수 (progress는 0 ~ 1 범위)
+            function updateRunnerPosition(runner, progress) {
+                const parentWidth = runner.element.parentElement.clientWidth;
+                // 출발선(15%)과 도착선(95%) 사이의 가용 너비 계산
+                const startPos = parentWidth * (TRACK_LEFT_PCT / 100);
+                const endPos = parentWidth * (TRACK_RIGHT_PCT / 100);
+                const travelDistance = endPos - startPos;
+                
+                // 물체의 아이콘이 정렬선 뒤에서 정확히 시작하게 마이너스 보정 (대략 아이콘 중앙 배치)
+                const runnerWidthOffset = runner.element.clientWidth / 2;
+                
+                // 실시간 X 좌표 위치 결정
+                let currentX = startPos + (travelDistance * progress) - runnerWidthOffset;
+                
+                // 음수가 되거나 출발선 뒤 대기를 유지하도록 가이드
+                if (currentX < 0) currentX = 0;
+                
+                runner.element.style.transform = `translateX(${currentX}px)`;
+            }
+
+            // 브라우저 리사이즈 시 주자들 위치 재조정
+            window.addEventListener('resize', () => {
+                Object.values(runners).forEach(runner => {
+                    let progress = 0;
+                    if (isRunning) {
+                        progress = Math.min(timer / runner.targetTime, 1);
+                    } else if (runner.finished) {
+                        progress = 1;
+                    }
+                    updateRunnerPosition(runner, progress);
+                });
+            });
+
+            // ==========================================
+            // 3. 입력값 동기화 이벤트 세팅 (Input & Range)
+            // ==========================================
+            function setupInputs() {
+                Object.values(runners).forEach(runner => {
+                    // 수치 입력상자 변경 시
+                    runner.targetInput.addEventListener('input', (e) => {
+                        let val = parseFloat(e.target.value);
+                        if (isNaN(val) || val <= 0) val = 1; // 비정상값 최소 방어
+                        runner.targetTime = val;
+                        runner.targetRange.value = val;
+                        resetSimulation(); // 수치가 바뀌면 공정성을 위해 트랙 초기화
+                    });
+
+                    // 범위 슬라이더 변경 시
+                    runner.targetRange.addEventListener('input', (e) => {
+                        let val = parseFloat(e.target.value);
+                        runner.targetTime = val;
+                        runner.targetInput.value = val.toFixed(1);
+                        resetSimulation(); // 슬라이더가 바뀌면 트랙 초기화
+                    });
+                });
+            }
+
+            // ==========================================
+            // 4. 타이머 및 달리기 애니메이션 핵심 엔진
+            // ==========================================
+            function runLoop(timestamp) {
+                if (!isRunning) return;
+
+                if (!lastTimestamp) lastTimestamp = timestamp;
+                const elapsedSeconds = (timestamp - lastTimestamp) / 1000;
+                lastTimestamp = timestamp;
+
+                // 시간 누적 (실제 시간 개념과 완벽히 동일하게 누적)
+                timer += elapsedSeconds;
+                
+                // 소수점 2째자리까지 초 타이머 업데이트
+                timerDisplay.innerHTML = `${timer.toFixed(2)} <span class="text-xl text-slate-300">초</span>`;
+
+                let allFinished = true;
+
+                Object.values(runners).forEach(runner => {
+                    // 이미 완료한 경우 패스
+                    if (runner.finished) return;
+
+                    // 이 물체의 완주 진행 상태 (0 ~ 1)
+                    let progress = timer / runner.targetTime;
+                    
+                    if (progress >= 1) {
+                        // 완주 도달 처리
+                        progress = 1;
+                        runner.finished = true;
+                        runner.finishTime = runner.targetTime; // 해당 주자가 정한 최종 목표 시간
+                        
+                        // 완주 상태 UI 갱신
+                        updateFinishedUI(runner);
+                    } else {
+                        allFinished = false; // 아직 달리는 물체가 있음
+                    }
+
+                    // 애니메이션 위치 갱신
+                    updateRunnerPosition(runner, progress);
+                });
+
+                // 실시간 순위 및 기록판 정렬 프로세스 호출
+                updateRankingTable();
+
+                if (allFinished) {
+                    stopSimulation();
+                } else {
+                    animationFrameId = requestAnimationFrame(runLoop);
+                }
+            }
+
+            // 완주 도달한 주자의 상태 셀 갱신
+            function updateFinishedUI(runner) {
+                runner.timeCell.innerText = `${runner.finishTime.toFixed(1)}초`;
+                const calculatedSpeed = (DISTANCE_METERS / runner.finishTime).toFixed(2);
+                runner.speedCell.innerText = `${calculatedSpeed} m/s`;
+                runner.statusCell.innerHTML = `<span class="px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-full flex items-center justify-center gap-1"><i class="fa-solid fa-trophy text-amber-500"></i> 완주!</span>`;
+            }
+
+            // ==========================================
+            // 5. 기록판 동적 정렬 및 순위 가시화
+            // ==========================================
+            function updateRankingTable() {
+                // 주자 리스트를 복사하여 순위 계산을 위해 정렬함
+                // 순위 기준:
+                // 1. 완주한 주자는 무조건 완주하지 못한 주자보다 위에 있음
+                // 2. 완주한 주자 중에서는 '시간이 더 짧은'(더 빠른) 사람이 높은 순위
+                // 3. 완주하지 못한 주자는 현재의 실시간 예상 완료 시간에 맞춰 정렬
+                const sortedRunners = Object.values(runners).sort((a, b) => {
+                    if (a.finished && !b.finished) return -1;
+                    if (!a.finished && b.finished) return 1;
+                    
+                    if (a.finished && b.finished) {
+                        return a.finishTime - b.finishTime;
+                    }
+                    
+                    // 달리는 도중인 경우, 목표 타겟 시간이 짧을수록 앞에 오게 처리
+                    return a.targetTime - b.targetTime;
+                });
+
+                // 기존 표 내용을 전부 비우고 정렬된 주자 순서대로 삽입하여 물리적 순서 갱신
+                // 이로 인해 학생들이 '시간이 적게 걸릴수록 등수가 높다'는 것을 시각적으로 인지하게 됨
+                sortedRunners.forEach((runner, index) => {
+                    let rankText = `${index + 1}등`;
+                    let bgClass = "bg-white";
+                    let rankBadge = "";
+
+                    // 실시간 등수 뱃지 장식
+                    if (index === 0) {
+                        rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-600 font-bold border border-amber-300">1</span>`;
+                        bgClass = "bg-amber-50/40";
+                    } else if (index === 1) {
+                        rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-bold border border-slate-300">2</span>`;
+                    } else {
+                        rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-50 text-orange-600 font-bold border border-orange-200">3</span>`;
+                    }
+
+                    // 상태 열에 들어갈 정보 실시간 가시화
+                    let statusHtml = '';
+                    if (runner.finished) {
+                        statusHtml = `<span class="px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-full inline-flex items-center gap-1"><i class="fa-solid fa-check text-xs"></i> 완주 완료</span>`;
+                    } else if (isRunning) {
+                        statusHtml = `<span class="px-2.5 py-1 text-xs font-semibold bg-blue-100 text-blue-800 rounded-full animate-pulse inline-flex items-center gap-1">🏃 달리는 중</span>`;
+                    } else if (timer > 0) {
+                        statusHtml = `<span class="px-2.5 py-1 text-xs font-semibold bg-yellow-100 text-yellow-800 rounded-full inline-flex items-center gap-1"><i class="fa-solid fa-circle-pause"></i> 일시중지</span>`;
+                    } else {
+                        statusHtml = `<span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-500 rounded-full inline-flex items-center gap-1">대기 중</span>`;
+                    }
+
+                    // 순위 텍스트 반영
+                    const row = runner.rowElement;
+                    
+                    // 스타일 클래스 일괄 갱신
+                    row.className = `hover:bg-slate-50 transition-colors ${bgClass}`;
+                    row.cells[0].innerHTML = rankBadge;
+                    
+                    // 실시간 기록 셀 업데이트
+                    if (runner.finished) {
+                        row.cells[3].innerText = `${runner.finishTime.toFixed(1)}초`;
+                        row.cells[4].innerText = `${(DISTANCE_METERS / runner.finishTime).toFixed(2)} m/s`;
+                    } else if (isRunning || timer > 0) {
+                        // 현재 달리는 상태에 따라 실시간 갱신 처리
+                        if (timer >= runner.targetTime) {
+                            row.cells[3].innerText = `${runner.targetTime.toFixed(1)}초`;
+                            row.cells[4].innerText = `${(DISTANCE_METERS / runner.targetTime).toFixed(2)} m/s`;
+                        } else {
+                            // 아직 달리는 중일 때는 실시간 시간을 소수점 표시
+                            row.cells[3].innerText = `${timer.toFixed(1)}초..`;
+                            row.cells[4].innerText = `계산 중..`;
+                        }
+                    } else {
+                        row.cells[3].innerText = `-`;
+                        row.cells[4].innerText = `-`;
+                    }
+
+                    row.cells[5].innerHTML = statusHtml;
+
+                    // 표 DOM에 다시 정렬된 순서대로 이어 붙이기
+                    recordRows.appendChild(row);
+                });
+            }
+
+            // ==========================================
+            // 6. 시뮬레이션 제어 함수군 (시작, 정지, 초기화)
+            // ==========================================
+            function startSimulation() {
+                if (isRunning) return;
+
+                // 이미 모든 주자가 완주했는데 다시 시작을 누르면 초기화 후 작동하게끔 유도
+                const isAllFinished = Object.values(runners).every(r => r.finished);
+                if (isAllFinished) {
+                    resetSimulation();
+                }
+
+                isRunning = true;
+                lastTimestamp = 0; // 타임스탬프 초기화 필수
+
+                // 입력 제어 장치 잠그기 (경기 도중 변경 방지)
+                Object.values(runners).forEach(runner => {
+                    runner.targetInput.disabled = true;
+                    runner.targetRange.disabled = true;
+                });
+
+                // 컨트롤 버튼 상태 변경
+                btnStart.disabled = true;
+                btnStart.className = "flex flex-col items-center justify-center py-3 bg-slate-200 text-slate-400 font-bold rounded-xl cursor-not-allowed";
+                
+                btnPause.disabled = false;
+                btnPause.className = "flex flex-col items-center justify-center py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-95";
+
+                // 애니메이션 프레임 가동
+                animationFrameId = requestAnimationFrame(runLoop);
+            }
+
+            function stopSimulation() {
+                isRunning = false;
+                if (animationFrameId) {
+                    cancelAnimationFrame(animationFrameId);
+                }
+
+                // 컨트롤 버튼 상태 변경
+                btnStart.disabled = false;
+                btnStart.className = "flex flex-col items-center justify-center py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-95";
+                
+                btnPause.disabled = true;
+                btnPause.className = "flex flex-col items-center justify-center py-3 bg-slate-300 text-slate-500 font-bold rounded-xl cursor-not-allowed";
+            }
+
+            function resetSimulation() {
+                stopSimulation();
+                timer = 0;
+                lastTimestamp = 0;
+                
+                timerDisplay.innerHTML = `0.00 <span class="text-xl text-slate-300">초</span>`;
+
+                // 입력 제어 장치 잠금 풀기
+                Object.values(runners).forEach(runner => {
+                    runner.targetInput.disabled = false;
+                    runner.targetRange.disabled = false;
+                    runner.finished = false;
+                    runner.finishTime = null;
+                });
+
+                // 주자 위치 원위치 (출발선 배치)
+                initPositions();
+
+                // 표 초기 상태 복구 및 등수 초기화
+                Object.values(runners).forEach(runner => {
+                    runner.timeCell.innerText = "-";
+                    runner.speedCell.innerText = "-";
+                    runner.statusCell.innerHTML = `<span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-500 rounded-full">대기 중</span>`;
+                    runner.rowElement.cells[0].innerText = "-";
+                });
+
+                // 표 순서 원복
+                recordRows.appendChild(runners.human.rowElement);
+                recordRows.appendChild(runners.ostrich.rowElement);
+                recordRows.appendChild(runners.cheetah.rowElement);
+            }
+
+            // ==========================================
+            // 7. 가이드 모달 인터랙션 및 리스너 등록
+            // ==========================================
+            function toggleModal(show) {
+                if (show) {
+                    guideModal.classList.remove('hidden');
+                    guideModal.classList.add('flex');
+                } else {
+                    guideModal.classList.remove('flex');
+                    guideModal.classList.add('hidden');
+                }
+            }
+
+            btnStart.addEventListener('click', startSimulation);
+            btnPause.addEventListener('click', stopSimulation);
+            btnReset.addEventListener('click', resetSimulation);
+
+            btnGuide.addEventListener('click', () => toggleModal(true));
+            btnCloseModal.addEventListener('click', () => toggleModal(false));
+            btnCloseModalOk.addEventListener('click', () => toggleModal(false));
+
+            // 모달 외부 클릭 시 닫기
+            guideModal.addEventListener('click', (e) => {
+                if (e.target === guideModal) {
+                    toggleModal(false);
+                }
+            });
+
+            // 초기 실행 환경 부트스트랩
+            setupInputs();
+            initPositions();
+        });
+    </script>
+</body>
+</html>
